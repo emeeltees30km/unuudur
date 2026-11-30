@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Холбоо барих | Өнөөдөр Мэдээ</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+<div class="topbar"><div class="container d-flex justify-content-between flex-wrap">
+<span><i class="bi bi-calendar-event"></i> <span id="today"></span></span>
+<span><i class="bi bi-clock"></i> <span id="clock"></span> &nbsp;|&nbsp; <i class="bi bi-geo-alt"></i> Улаанбаатар</span>
+</div></div>
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top"><div class="container">
+<a class="navbar-brand brand" href="index.html"><i class="bi bi-newspaper"></i> Өнөөдөр <span>Мэдээ</span></a>
+<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainMenu"><span class="navbar-toggler-icon"></span></button>
+<div class="collapse navbar-collapse" id="mainMenu">
+<ul class="navbar-nav menu-css me-auto"><li class="nav-item"><a class="nav-link" href="index.html"><i class="bi bi-house-door"></i> Нүүр</a></li><li class="nav-item"><a class="nav-link" href="news.html"><i class="bi bi-newspaper"></i> Бүх мэдээ</a></li><li class="nav-item"><a class="nav-link" href="world.html"><i class="bi bi-globe2"></i> Дэлхий</a></li><li class="nav-item"><a class="nav-link" href="sport.html"><i class="bi bi-trophy"></i> Спорт</a></li><li class="nav-item"><a class="nav-link" href="economy.html"><i class="bi bi-graph-up-arrow"></i> Эдийн засаг</a></li><li class="nav-item"><a class="nav-link" href="tech.html"><i class="bi bi-cpu"></i> Технологи</a></li><li class="nav-item"><a class="nav-link" href="culture.html"><i class="bi bi-palette"></i> Соёл</a></li><li class="nav-item"><a class="nav-link" href="about.html"><i class="bi bi-info-circle"></i> Бидний тухай</a></li><li class="nav-item"><a class="nav-link active" href="contact.html"><i class="bi bi-envelope"></i> Холбоо барих</a></li></ul>
+<ul class="navbar-nav menu-css" id="authNav"><li class="nav-item"><a class="nav-link" href="login.html"><i class="bi bi-box-arrow-in-right"></i> Нэвтрэх</a></li><li class="nav-item"><a class="nav-link" href="register.html"><i class="bi bi-person-plus"></i> Бүртгүүлэх</a></li></ul>
+</div></div></nav>
+<div class="banner" style="background-image:url(images/banner.gif)"><div class="banner-text"><h1>Холбоо барих</h1><p>Санал хүсэлтээ илгээнэ үү</p></div></div><div class="container mt-4"><div class="row g-4"><div class="col-md-6"><div class="sidebar-box"><h5>Зурвас илгээх</h5>
+<form id="contactForm"><div class="mb-3"><label class="form-label">Нэр</label><input class="form-control" required></div><div class="mb-3"><label class="form-label">Имэйл</label><input type="email" class="form-control" required></div><div class="mb-3"><label class="form-label">Зурвас</label><textarea class="form-control" rows="5" required></textarea></div><button class="btn btn-primary"><i class="bi bi-send"></i> Илгээх</button><div id="contactMsg"></div></form></div></div>
+<div class="col-md-6"><div class="sidebar-box"><h5>Хаяг</h5><p><i class="bi bi-geo-alt"></i> Улаанбаатар хот, Сүхбаатар дүүрэг</p><p><i class="bi bi-telephone"></i> +976 7000 0000</p><p><i class="bi bi-envelope"></i> info@example.mn</p><p><i class="bi bi-clock"></i> Даваа–Баасан 09:00–18:00</p></div></div></div></div>
+<footer><div class="container"><div class="row g-4">
+<div class="col-md-4"><h6><i class="bi bi-newspaper"></i> Өнөөдөр Мэдээ</h6><p class="small">Улаанбаатар хот, Сүхбаатар дүүрэг<br>Сургалтын зорилгоор бүтээсэн жишээ мэдээний сайт. Мэдээнүүд нь жишээ агуулгатай.</p>
+<div class="social"><a href="https://facebook.com" target="_blank"><i class="bi bi-facebook"></i></a><a href="https://twitter.com" target="_blank"><i class="bi bi-twitter-x"></i></a><a href="https://youtube.com" target="_blank"><i class="bi bi-youtube"></i></a><a href="https://instagram.com" target="_blank"><i class="bi bi-instagram"></i></a></div></div>
+<div class="col-md-4"><h6>Ангилал</h6><ul class="list-unstyled small">
+<li><a href="world.html">Дэлхий</a></li><li><a href="sport.html">Спорт</a></li><li><a href="economy.html">Эдийн засаг</a></li><li><a href="tech.html">Технологи</a></li><li><a href="culture.html">Соёл</a></li></ul></div>
+<div class="col-md-4"><h6>Facebook дээр дагаарай</h6><div class="fb-like-box"></div><p class="small mt-3"><i class="bi bi-envelope"></i> info@example.mn<br><i class="bi bi-telephone"></i> +976 7000 0000</p></div>
+</div><hr class="border-secondary"><div class="text-center small">&copy; 2026 Өнөөдөр Мэдээ. Бүх эрх хуулиар хамгаалагдсан.</div></div></footer>
+<button id="toTop" class="btn btn-primary"><i class="bi bi-arrow-up"></i></button>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/main.js"></script>
+</body></html>
