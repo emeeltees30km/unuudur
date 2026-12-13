@@ -46,3 +46,11 @@ footer h6{color:#fff;font-weight:700}
 .social a{font-size:1.4rem;margin-right:.7rem}
 #toTop{position:fixed;right:20px;bottom:20px;display:none;z-index:99;border-radius:50%;width:46px;height:46px}
 .filter-btn.active{background:var(--main);color:#fff}
+
+#ub-weather {
+  background: rgba(255, 255, 255, 0.14);
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-weight: 500;
+  color: #ffffff;
+}

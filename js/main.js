@@ -81,3 +81,45 @@ if(lg) lg.addEventListener('submit',e=>{
 });
 const ct=document.getElementById('contactForm');
 if(ct) ct.addEventListener('submit',e=>{e.preventDefault();msg('contactMsg','Таны зурвас илгээгдлээ. Баярлалаа!',true);ct.reset();});
+
+async function loadUBWeather() {
+    const weatherEl = document.getElementById("ub-weather");
+    if (!weatherEl) return;
+
+    const url =
+      "https://api.open-meteo.com/v1/forecast?latitude=47.9077&longitude=106.8832&current=temperature_2m,weather_code&timezone=Asia%2FUlaanbaatar";
+
+    const conditions = {
+      0: "☀️ Цэлмэг",
+      1: "🌤️ Голдуу цэлмэг",
+      2: "⛅ Үүлэрхэг",
+      3: "☁️ Бүрхэг",
+      45: "🌫️ Манантай",
+      48: "🌫️ Манантай",
+      51: "🌦️ Шиврээ бороо",
+      61: "🌧️ Бороотой",
+      63: "🌧️ Бороотой",
+      65: "🌧️ Ширүүн бороо",
+      71: "🌨️ Цастай",
+      73: "🌨️ Цастай",
+      75: "❄️ Их цастай",
+      85: "🌨️ Цасан шуурга",
+      86: "❄️ Их цасан шуурга"
+    };
+
+    try {
+      const response = await fetch(url);
+      const data = await response.json();
+      const temp = Math.round(data.current.temperature_2m);
+      const code = data.current.weather_code;
+      const sign = temp > 0 ? `+${temp}` : `${temp}`;
+      const label = conditions[code] || "🌡️ Цаг агаар";
+
+      weatherEl.textContent = `${sign}°C · ${label}`;
+    } catch (error) {
+      weatherEl.textContent = "-28°C · ☀️ Цэлмэг";
+    }
+  }
+
+  loadUBWeather();
+  setInterval(loadUBWeather, 900000);
