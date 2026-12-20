@@ -49,13 +49,17 @@ document.querySelectorAll('.fb-like-box').forEach(b=>{
   b.innerHTML='<iframe src="https://www.facebook.com/plugins/like.php?href='+url+'&width=180&layout=button_count&action=like&size=large&share=true" width="190" height="40" style="border:none;overflow:hidden" scrolling="no" frameborder="0" allowfullscreen="true" allow="encrypted-media"></iframe>';
 });
 
-// auth (demo, localStorage)
+// Demo authentication and admin publishing (localStorage only).
 function users(){try{return JSON.parse(localStorage.getItem('users')||'[]')}catch(e){return[]}}
-const cur=(()=>{try{return JSON.parse(localStorage.getItem('current')||'null')}catch(e){return null}})();
+function readCurrent(){try{return JSON.parse(localStorage.getItem('current')||'null')}catch(e){return null}}
+function readPosts(){try{return JSON.parse(localStorage.getItem('posts')||'[]')}catch(e){return[]}}
+const cur=readCurrent();
 const authNav=document.getElementById('authNav');
 if(authNav&&cur){
-  authNav.innerHTML='<li class="nav-item"><span class="nav-link text-warning"><i class="bi bi-person-circle"></i> Сайн уу, '+cur.name+'</span></li><li class="nav-item"><a class="nav-link" href="#" id="logout"><i class="bi bi-box-arrow-right"></i> Гарах</a></li>';
-  document.getElementById('logout').addEventListener('click',e=>{e.preventDefault();localStorage.removeItem('current');location.reload();});
+  const adminLink=cur.role==='admin'?'<li class="nav-item"><a class="nav-link" href="admin.html"><i class="bi bi-plus-circle"></i> Мэдээ нэмэх</a></li>':'';
+  authNav.innerHTML=adminLink+'<li class="nav-item"><span class="nav-link text-warning"><i class="bi bi-person-circle"></i> Сайн уу, '+String(cur.name||'').replace(/[&<>"']/g,'')+'</span></li><li class="nav-item"><a class="nav-link" href="#" id="logout"><i class="bi bi-box-arrow-right"></i> Гарах</a></li>';
+  const logout=document.getElementById('logout');
+  if(logout) logout.addEventListener('click',e=>{e.preventDefault();localStorage.removeItem('current');location.href='index.html';});
 }
 function msg(id,text,ok){const m=document.getElementById(id);if(m){m.className='alert mt-3 alert-'+(ok?'success':'danger');m.textContent=text;}}
 const reg=document.getElementById('registerForm');
@@ -65,20 +69,76 @@ if(reg) reg.addEventListener('submit',e=>{
   if(p.length<6) return msg('regMsg','Нууц үг дор хаяж 6 тэмдэгттэй байна.',false);
   if(p!==p2) return msg('regMsg','Нууц үг хоорондоо таарахгүй байна.',false);
   const u=users(); if(u.some(x=>x.email===email)) return msg('regMsg','Энэ имэйл бүртгэлтэй байна.',false);
-  u.push({name,email,p}); localStorage.setItem('users',JSON.stringify(u));
+  u.push({name,email,p,role:'user'}); localStorage.setItem('users',JSON.stringify(u));
   msg('regMsg','Амжилттай бүртгэгдлээ! Нэвтрэх хуудас руу шилжиж байна...',true);
-  setTimeout(()=>location.href='login.html',1500);
+  setTimeout(()=>location.href='login.html',1200);
 });
 const lg=document.getElementById('loginForm');
 if(lg) lg.addEventListener('submit',e=>{
   e.preventDefault();
-  const email=lg.email.value.trim().toLowerCase(),p=lg.password.value;
+  const identity=(lg.username?lg.username.value:lg.email.value).trim(),p=lg.password.value;
+  if(identity==='admin'&&p==='admin123'){
+    localStorage.setItem('current',JSON.stringify({name:'admin',username:'admin',role:'admin'}));
+    msg('loginMsg','Админ эрхээр нэвтэрлээ. Удирдлагын хэсэг рүү шилжиж байна.',true);
+    setTimeout(()=>location.href='admin.html',700); return;
+  }
+  const email=identity.toLowerCase();
   const u=users().find(x=>x.email===email&&x.p===p);
-  if(!u) return msg('loginMsg','Имэйл эсвэл нууц үг буруу байна.',false);
-  localStorage.setItem('current',JSON.stringify({name:u.name,email:u.email}));
+  if(!u) return msg('loginMsg','Хэрэглэгчийн нэр/имэйл эсвэл нууц үг буруу байна.',false);
+  localStorage.setItem('current',JSON.stringify({name:u.name,email:u.email,role:'user'}));
   msg('loginMsg','Тавтай морил, '+u.name+'!',true);
-  setTimeout(()=>location.href='index.html',1000);
+  setTimeout(()=>location.href='index.html',900);
 });
+
+// Render admin-created posts on homepage and the all-news page.
+function escapeHtml(value){return String(value||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+const dynamicNews=document.getElementById('dynamicNews');
+if(dynamicNews){
+  const posts=readPosts();
+  dynamicNews.innerHTML=posts.map(post=>{
+    const image=post.image||'images/banner.gif';
+    const category=escapeHtml(post.category||'Бусад');
+    return '<div class="col-md-6 col-lg-4 news-item reveal" data-cat="'+escapeHtml(post.categoryKey||'other')+'"><div class="card h-100 shadow-sm news-card"><img src="'+image+'" class="card-img-top" alt="'+escapeHtml(post.title)+'"><div class="card-body d-flex flex-column"><span class="badge mb-2 align-self-start bg-primary">'+category+'</span><h5 class="card-title fs-6 fw-bold">'+escapeHtml(post.title)+'</h5><p class="card-text text-muted small">'+escapeHtml(post.summary)+'</p><div class="mt-auto"><small class="text-muted"><i class="bi bi-calendar3"></i> '+escapeHtml(post.date)+'</small></div></div></div></div>';
+  }).join('');
+  dynamicNews.querySelectorAll('.reveal').forEach(el=>{if(window.IntersectionObserver){el.classList.add('show');}});
+}
+const adminForm=document.getElementById('adminPostForm');
+if(adminForm){
+  if(!cur||cur.role!=='admin'){location.replace('login.html');}
+  else{
+    const list=document.getElementById('adminPostList');
+    function renderAdminPosts(){
+      const posts=readPosts();
+      list.innerHTML=posts.length?posts.map((post,index)=>'<div class="list-group-item d-flex justify-content-between align-items-center gap-3"><div><strong>'+escapeHtml(post.title)+'</strong><div class="small text-muted">'+escapeHtml(post.category)+' · '+escapeHtml(post.date)+'</div></div><button class="btn btn-sm btn-outline-danger" data-delete="'+index+'">Устгах</button></div>').join(''):'<p class="text-muted">Одоогоор мэдээ алга.</p>';
+    }
+    renderAdminPosts();
+    list.addEventListener('click',e=>{
+      const btn=e.target.closest('[data-delete]'); if(!btn)return;
+      const posts=readPosts(); posts.splice(Number(btn.dataset.delete),1);
+      localStorage.setItem('posts',JSON.stringify(posts)); renderAdminPosts();
+    });
+    adminForm.addEventListener('submit',e=>{
+      e.preventDefault();
+      const title=adminForm.title.value.trim(),summary=adminForm.summary.value.trim(),category=adminForm.category.value;
+      if(!title||!summary)return msg('adminMsg','Гарчиг болон товч агуулгыг бөглөнө үү.',false);
+      const file=adminForm.image.files[0];
+      const save=image=>{
+        const posts=readPosts();
+        posts.unshift({title,summary,category:({world:'Дэлхий',sport:'Спорт',economy:'Эдийн засаг',tech:'Технологи',culture:'Соёл',other:'Бусад'})[category],categoryKey:category,image,date:new Date().toISOString().slice(0,10)});
+        if(image)posts[0].image=image;
+        try{localStorage.setItem('posts',JSON.stringify(posts));}
+        catch(err){return msg('adminMsg','Зураг хэт том байна. Жижиг зураг сонгоод дахин оролдоно уу.',false);}
+        msg('adminMsg','Мэдээ амжилттай нэмэгдлээ!',true); adminForm.reset(); renderAdminPosts();
+      };
+      if(file){
+        if(file.size>900000)return msg('adminMsg','Зургийн хэмжээ 900KB-аас бага байх ёстой.',false);
+        const reader=new FileReader(); reader.onload=()=>save(reader.result); reader.onerror=()=>msg('adminMsg','Зураг уншиж чадсангүй.',false); reader.readAsDataURL(file);
+      }else save('');
+    });
+  }
+}
+const ct=document.getElementById('contactForm');
+if(ct) ct.addEventListener('submit',e=>{e.preventDefault();msg('contactMsg','Таны зурвас илгээгдлээ. Баярлалаа!',true);ct.reset();});
 const ct=document.getElementById('contactForm');
 if(ct) ct.addEventListener('submit',e=>{e.preventDefault();msg('contactMsg','Таны зурвас илгээгдлээ. Баярлалаа!',true);ct.reset();});
 
