@@ -119,9 +119,9 @@ if(adminForm){
     });
     adminForm.addEventListener('submit',e=>{
       e.preventDefault();
-      const title=adminForm.title.value.trim(),summary=adminForm.summary.value.trim(),category=adminForm.category.value;
+      const title=adminForm.elements.namedItem('title').value.trim(),summary=adminForm.elements.namedItem('summary').value.trim(),category=adminForm.elements.namedItem('category').value;
       if(!title||!summary)return msg('adminMsg','Гарчиг болон товч агуулгыг бөглөнө үү.',false);
-      const file=adminForm.image.files[0];
+      const file=adminForm.elements.namedItem('image').files[0];
       const save=image=>{
         const posts=readPosts();
         posts.unshift({title,summary,category:({world:'Дэлхий',sport:'Спорт',economy:'Эдийн засаг',tech:'Технологи',culture:'Соёл',other:'Бусад'})[category],categoryKey:category,image,date:new Date().toISOString().slice(0,10)});
